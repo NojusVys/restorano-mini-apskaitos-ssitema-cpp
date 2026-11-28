@@ -7,6 +7,7 @@
 using namespace std;
 
 const int MAX_ITEMS = 100;
+const double PVM = 0.21;
 
 struct menuItemType {
     string menuItem;
@@ -15,15 +16,13 @@ struct menuItemType {
 
 int getData(menuItemType menuList[]);
 void showMenu(menuItemType menuList[], int uzsakymas[][2], int itemCount);
+int printCheck(menuItemType menuList[], int uzsakymas[][2]);
 
 int main() {
     menuItemType menuList[MAX_ITEMS];
     int uzsakymas[MAX_ITEMS][2];
-    bool isRunning = true;
     int itemCount = getData(menuList);
-    while(isRunning) {
-        showMenu(menuList, uzsakymas, itemCount);
-    }
+    showMenu(menuList, uzsakymas, itemCount);
     return 0;
 }
 
@@ -53,15 +52,26 @@ void showMenu(menuItemType menuList[], int uzsakymas[][2], int itemCount) {
     bool more = true;
     bool checkInput = true;
     int x;
+    int pasirinkimas;
     int j = 0;
     while(more) {
         cout << "Prasome pasirinkti patiekala:\n";
         for(size_t i = 0; i < itemCount; i++) {
-            cout << i + 1 << ". " << left << setw(30) << menuList[i].menuItem << right << setw(6) << menuList[i].menuPrice << "\u20AC\n";
+            cout  << i + 1 << ". " << left << setw(50) << menuList[i].menuItem << right << setw(6) << menuList[i].menuPrice << "\u20AC\n";
         }
-        cin >> uzsakymas[j][0];
+        cout << "0. Baigti programa.\n";
+        cin >> pasirinkimas;
+        if(pasirinkimas == 0) {
+            cout << "Programa baigiama.\n";
+            break;
+        } else if(pasirinkimas < 0 || pasirinkimas > itemCount) {
+            cout << "Tokio patiekalo nera, bandykite dar karta.\n";
+            continue;
+        }
+        uzsakymas[j][0] = pasirinkimas;
         cout << "Kiek porciju sio patiekalo noresite?\n";
-        cin >> uzsakymas[j][1];
+        cin >> pasirinkimas;
+        uzsakymas[j][1] = pasirinkimas;
         j++;
         while(checkInput){
             cout << "Ar norite testi uzsakyma?\n";
@@ -83,4 +93,17 @@ void showMenu(menuItemType menuList[], int uzsakymas[][2], int itemCount) {
             }
         }
     }
+    if(pasirinkimas > 0) {
+        printCheck(menuList,uzsakymas);
+    }
+}
+
+int printCheck(menuItemType menuList[], int uzsakymas[][2]) {
+    ofstream fout("receipt.txt");
+    if(!fout.is_open()) {
+        cout << "Nepavyko atidaryti isvesties failo.\n";
+        return 1;
+    }
+    cout << "";
+    return 0;
 }
