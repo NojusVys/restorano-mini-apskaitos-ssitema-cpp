@@ -75,7 +75,7 @@ void showMenu(menuItemType menuList[], int uzsakymas[][2], int itemCount) {
         cout << "Kiek porciju sio patiekalo noresite? ";
         cin >> pasirinkimas;
         while(pasirinkimas <= 0) {
-            cout << "Porciju kiekis negalimas, iveskite teigiama sveikaji skaiciu: ";
+            cout << "Porciju kiekis negalimas, iveskite teigiama sveikaji skaiciu (1+): ";
             cin >> pasirinkimas;
         }
         uzsakymas[j][1] = pasirinkimas;
