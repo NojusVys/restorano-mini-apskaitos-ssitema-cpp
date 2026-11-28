@@ -114,12 +114,21 @@ int printCheck(menuItemType menuList[], int uzsakymas[][2], int numOfOrders) {
         cout << "Nepavyko atidaryti isvesties failo.\n";
         return 1;
     }
+    cout << "Restoranas \u201EPingvinas\u201C\n";
+    cout << string(61, '-') << "\n";
     fout << "Restoranas \u201EPingvinas\u201C\n";
+    fout << string(61, '-') << "\n";
     for(size_t i = 0; i < numOfOrders; i++) {
         total += menuList[uzsakymas[i][0]].menuPrice * uzsakymas[i][1];
         size_t extraBytes = menuList[uzsakymas[i][0]].menuItem.length() - utf8Length(menuList[uzsakymas[i][0]].menuItem);
+        cout  << left << setw(4) << uzsakymas[i][1] << left << setw(50 + extraBytes) << menuList[uzsakymas[i][0]].menuItem << right << setw(6) << fixed << setprecision(2) << menuList[uzsakymas[i][0]].menuPrice * uzsakymas[i][1] << "\u20AC\n";
         fout  << left << setw(4) << uzsakymas[i][1] << left << setw(50 + extraBytes) << menuList[uzsakymas[i][0]].menuItem << right << setw(6) << fixed << setprecision(2) << menuList[uzsakymas[i][0]].menuPrice * uzsakymas[i][1] << "\u20AC\n";
     }
+    cout << string(61, '-') << "\n";
+    cout << fixed << setprecision(2) << left << setw(54) <<  "Tarpine suma" << right << setw(6) << total <<"\u20AC\n";
+    cout << fixed << setprecision(2) << left << setw(54) <<  "Mokesciai (21%)" << right << setw(6) << total * PVM <<"\u20AC\n";
+    cout << fixed << setprecision(2) << left << setw(54) <<  "Galutine suma" << right << setw(6) << total + total * PVM <<"\u20AC\n";
+    fout << string(61, '-') << "\n";
     fout << fixed << setprecision(2) << left << setw(54) <<  "Tarpine suma" << right << setw(6) << total <<"\u20AC\n";
     fout << fixed << setprecision(2) << left << setw(54) <<  "Mokesciai (21%)" << right << setw(6) << total * PVM <<"\u20AC\n";
     fout << fixed << setprecision(2) << left << setw(54) <<  "Galutine suma" << right << setw(6) << total + total * PVM <<"\u20AC\n";
