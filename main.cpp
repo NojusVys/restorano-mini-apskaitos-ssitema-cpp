@@ -1,3 +1,4 @@
+#include <cstddef>
 #include <iostream>
 #include <iomanip>
 #include <fstream>
@@ -16,7 +17,8 @@ struct menuItemType {
 
 int getData(menuItemType menuList[]);
 void showMenu(menuItemType menuList[], int uzsakymas[][2], int itemCount);
-int printCheck(menuItemType menuList[], int uzsakymas[][2]);
+int printCheck(menuItemType menuList[], int uzsakymas[][2], int numOfOrders);
+size_t utf8Length(const string& str);
 
 int main() {
     menuItemType menuList[MAX_ITEMS];
@@ -50,16 +52,17 @@ int getData(menuItemType menuList[]) {
 
 void showMenu(menuItemType menuList[], int uzsakymas[][2], int itemCount) {
     bool more = true;
-    bool checkInput = true;
     int x;
     int pasirinkimas;
     int j = 0;
     while(more) {
-        cout << "Prasome pasirinkti patiekala:\n";
+        cout << "Restorano \u201EPingvinas\u201C meniu\n";
         for(size_t i = 0; i < itemCount; i++) {
-            cout  << i + 1 << ". " << left << setw(50) << menuList[i].menuItem << right << setw(6) << menuList[i].menuPrice << "\u20AC\n";
+            size_t extraBytes = menuList[i].menuItem.length() - utf8Length(menuList[i].menuItem);
+            cout  << left << setw(4) << (to_string(i + 1) + ".") << left << setw(50 + extraBytes) << menuList[i].menuItem << right << setw(6) << fixed << setprecision(2) << menuList[i].menuPrice << "\u20AC\n";
         }
-        cout << "0. Baigti programa.\n";
+        cout  << left << setw(4) << "0." << "Baigti programa.\n";
+        cout << "Prasome pasirinkti: ";
         cin >> pasirinkimas;
         if(pasirinkimas == 0) {
             cout << "Programa baigiama.\n";
@@ -68,15 +71,17 @@ void showMenu(menuItemType menuList[], int uzsakymas[][2], int itemCount) {
             cout << "Tokio patiekalo nera, bandykite dar karta.\n";
             continue;
         }
-        uzsakymas[j][0] = pasirinkimas;
-        cout << "Kiek porciju sio patiekalo noresite?\n";
+        uzsakymas[j][0] = pasirinkimas - 1;
+        cout << "Kiek porciju sio patiekalo noresite? ";
         cin >> pasirinkimas;
         uzsakymas[j][1] = pasirinkimas;
         j++;
+        bool checkInput = true;
         while(checkInput){
             cout << "Ar norite testi uzsakyma?\n";
             cout << "1. Taip.\n";
             cout << "2. Ne\n";
+            cout << "Pasirinkti: ";
             cin >> x;
             switch (x) {
                 case 1: {
@@ -93,17 +98,38 @@ void showMenu(menuItemType menuList[], int uzsakymas[][2], int itemCount) {
             }
         }
     }
-    if(pasirinkimas > 0) {
-        printCheck(menuList,uzsakymas);
+    if(j > 0) {
+        printCheck(menuList, uzsakymas, j);
     }
 }
 
-int printCheck(menuItemType menuList[], int uzsakymas[][2]) {
+int printCheck(menuItemType menuList[], int uzsakymas[][2], int numOfOrders) {
     ofstream fout("receipt.txt");
+    double total = 0;
     if(!fout.is_open()) {
         cout << "Nepavyko atidaryti isvesties failo.\n";
         return 1;
     }
-    cout << "";
+    fout << "Restoranas \u201EPingvinas\u201C\n";
+    for(size_t i = 0; i < numOfOrders; i++) {
+        total += menuList[uzsakymas[i][0]].menuPrice * uzsakymas[i][1];
+        size_t extraBytes = menuList[uzsakymas[i][0]].menuItem.length() - utf8Length(menuList[uzsakymas[i][0]].menuItem);
+        fout  << left << setw(4) << uzsakymas[i][1] << left << setw(50 + extraBytes) << menuList[uzsakymas[i][0]].menuItem << right << setw(6) << fixed << setprecision(2) << menuList[uzsakymas[i][0]].menuPrice * uzsakymas[i][1] << "\u20AC\n";
+    }
+    fout << fixed << setprecision(2) << left << setw(54) <<  "Tarpine suma" << right << setw(6) << total <<"\u20AC\n";
+    fout << fixed << setprecision(2) << left << setw(54) <<  "Mokesciai (21%)" << right << setw(6) << total * PVM <<"\u20AC\n";
+    fout << fixed << setprecision(2) << left << setw(54) <<  "Galutine suma" << right << setw(6) << total + total * PVM <<"\u20AC\n";
+    fout.close();
+    cout << "Cekis issaugotas.\n";
     return 0;
+}
+
+size_t utf8Length(const string& str) {
+    size_t length = 0;
+    for(unsigned char c : str) {
+        if((c & 0xC0) != 0x80) {
+            length++;
+        }
+    }
+    return length;
 }
