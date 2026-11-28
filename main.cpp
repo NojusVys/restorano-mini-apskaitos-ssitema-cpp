@@ -68,7 +68,7 @@ void showMenu(menuItemType menuList[], int uzsakymas[][2], int itemCount) {
             cout << "Programa baigiama.\n";
             break;
         } else if(pasirinkimas < 0 || pasirinkimas > itemCount) {
-            cout << "Tokio patiekalo nera, bandykite dar karta. (Galimi patiekalai: 1 - " << itemCount << "\n";
+            cout << "Tokio patiekalo nera, bandykite dar karta. (Galimi patiekalai: 1 - " << itemCount << ")\n";
             continue;
         }
         uzsakymas[j][0] = pasirinkimas - 1;
